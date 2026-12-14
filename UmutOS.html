@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UmutOS — Web Masaüstü</title>
+<style>
+:root{--accent:#0078d7;--task:rgba(20,25,32,.92);--glass:rgba(245,248,252,.94);--ink:#17202b}
+*{box-sizing:border-box}body{margin:0;font-family:"Segoe UI",Arial,sans-serif;color:var(--ink);overflow:hidden;background:#071b35}
+button,input,textarea{font:inherit}button{cursor:pointer}
+#desktop{height:100vh;width:100vw;position:relative;overflow:hidden;background:linear-gradient(135deg,#071b35 0%,#07558a 48%,#27a6c7 100%)}
+.wallpaper{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.wallpaper:before{content:"";position:absolute;width:75vw;height:75vw;border:2px solid #ffffff18;border-radius:50%;left:48%;top:48%;transform:translate(-50%,-50%);box-shadow:0 0 0 5vw #ffffff08,0 0 0 11vw #ffffff06}
+.wallpaper:after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 70% 30%,#48d8e655,transparent 42%),linear-gradient(120deg,transparent 48%,#ffffff0c 49%,transparent 50%)}
+#desktopIcons{position:absolute;top:18px;left:16px;display:grid;grid-auto-flow:row;grid-template-columns:86px;gap:8px;z-index:1}
+.desk-icon{width:82px;min-height:76px;border:1px solid transparent;background:transparent;color:white;text-shadow:0 1px 3px #000;text-align:center;border-radius:5px;padding:6px 3px;font-size:12px}
+.desk-icon:hover,.desk-icon:focus{background:#ffffff22;border-color:#ffffff44;outline:none}
+.app-emoji{display:block;font-size:30px;margin-bottom:4px;text-shadow:none}
+#taskbar{height:48px;position:absolute;bottom:0;left:0;right:0;background:var(--task);backdrop-filter:blur(18px);display:flex;align-items:center;z-index:1000;color:white;padding:0 10px;gap:7px}
+#startButton{height:38px;width:42px;border:0;background:transparent;color:white;font-size:23px;border-radius:4px}
+#startButton:hover,#taskbar button:hover{background:#ffffff20}
+#taskApps{display:flex;gap:4px;align-items:center;flex:1;overflow:auto}
+.task-app{height:38px;min-width:42px;padding:0 10px;background:transparent;color:white;border:0;border-bottom:2px solid transparent;border-radius:3px}
+.task-app.active{border-bottom-color:#63c7ff;background:#ffffff16}
+#clock{font-size:12px;text-align:right;line-height:1.35;padding:0 8px;white-space:nowrap}
+#startMenu{display:none;position:absolute;bottom:54px;left:10px;width:min(590px,calc(100vw - 20px));height:min(570px,calc(100vh - 70px));background:rgba(24,35,50,.97);color:white;border:1px solid #ffffff30;box-shadow:0 12px 40px #0008;backdrop-filter:blur(20px);z-index:999;border-radius:5px;padding:22px;overflow:auto}
+#startMenu.show{display:block}
+.start-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.start-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.start-item{border:0;background:transparent;color:white;border-radius:5px;padding:12px 4px;min-height:78px}
+.start-item:hover{background:#ffffff20}
+.start-item .app-emoji{font-size:27px}
+.start-bottom{position:absolute;bottom:0;left:0;right:0;padding:12px 20px;background:#ffffff10;display:flex;justify-content:space-between}
+.window{position:absolute;top:80px;left:150px;width:min(720px,calc(100vw - 24px));height:min(500px,calc(100vh - 100px));min-width:280px;min-height:180px;background:var(--glass);border:1px solid #ffffffaa;border-radius:7px;box-shadow:0 15px 45px #0006;display:flex;flex-direction:column;overflow:hidden;z-index:10}
+.titlebar{height:38px;flex:none;background:#f8fafc;display:flex;align-items:center;justify-content:space-between;padding-left:13px;border-bottom:1px solid #dce2e8;cursor:move;user-select:none}
+.titlebar strong{font-size:13px;font-weight:600}.win-controls{display:flex;height:100%}.win-controls button{width:43px;border:0;background:transparent;color:#26313d}.win-controls button:hover{background:#dce5ed}.win-controls button:last-child:hover{background:#e81123;color:white}
+.window-body{padding:18px;overflow:auto;flex:1;background:#f7f9fc}
+.window.maximized{top:0!important;left:0!important;width:100%!important;height:calc(100% - 48px)!important;border-radius:0}
+.card{background:white;border:1px solid #e1e6ed;border-radius:7px;padding:14px;margin:8px 0}
+.primary{background:var(--accent);color:white;border:0;border-radius:4px;padding:9px 14px}.secondary{background:#e8eef5;border:1px solid #d3dce6;border-radius:4px;padding:8px 12px;color:#1c2a39}
+input,textarea{border:1px solid #b9c5d2;border-radius:4px;padding:9px;width:100%;background:white;color:#17202b}
+textarea{min-height:150px;resize:vertical}
+.app-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:9px}
+.app-tile{background:white;border:1px solid #e0e6ed;border-radius:7px;padding:13px 8px;text-align:center;color:#1b2733}
+.app-tile:hover{border-color:#73b8e8;box-shadow:0 3px 10px #0001}
+.app-tile .app-emoji{font-size:29px}
+.calc{max-width:300px}.calc-display{text-align:right;font-size:26px;margin-bottom:9px}.calc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}.calc-grid button{padding:14px 4px;border:1px solid #d5dde6;background:white;border-radius:4px}
+#toast{position:absolute;bottom:62px;right:16px;background:#172333;color:white;padding:10px 15px;border-radius:5px;display:none;z-index:2000;font-size:13px;box-shadow:0 4px 15px #0005}
+a{color:#0067b8}small.muted{color:#647386}
+@media(max-width:520px){#desktopIcons{grid-template-columns:repeat(2,78px);grid-auto-flow:column;grid-template-rows:repeat(5,75px)}.start-grid{grid-template-columns:repeat(3,1fr)}.window{left:8px!important;top:55px!important;width:calc(100vw - 16px)!important;height:calc(100vh - 112px)!important}}
+</style>
+</head>
+<body>
+<div id="desktop">
+ <div class="wallpaper"></div>
+ <div id="desktopIcons"></div>
+ <div id="startMenu">
+  <div class="start-top"><strong>UmutOS</strong><span style="font-size:12px;color:#c8d5e2">Başlat</span></div>
+  <div style="font-size:12px;color:#c8d5e2;margin-bottom:10px">Sabitlenmiş uygulamalar</div>
+  <div class="start-grid" id="startGrid"></div>
+  <div class="start-bottom"><span>👤 Umut</span><button onclick="showToast('UmutOS web sürümü açık.')" style="background:transparent;color:white;border:0">⏻ Güç</button></div>
+ </div>
+ <div id="taskbar"><button id="startButton" title="Başlat">⊞</button><div id="taskApps"></div><div id="clock"></div></div>
+ <div id="toast"></div>
+</div>
+<script>
+const apps = [
+ ['Dosya Gezgini','📁','files'],['Tarayıcı','🌐','browser'],['Kamera','📷','camera'],['Fotoğraflar','🖼️','photos'],
+ ['Umut Store','🛍️','store'],['Ayarlar','⚙️','settings'],['Hesap Makinesi','🧮','calculator'],['Not Defteri','📝','notes'],
+ ['Takvim','📅','calendar'],['Saat','⏰','clock'],['Müzik','🎵','music'],['Video Oynatıcı','🎬','video'],
+ ['YouTube','▶️','youtube'],['Facebook','f','facebook'],['Instagram','📸','instagram'],['WhatsApp','💬','whatsapp'],
+ ['TikTok','♪','tiktok'],['Telegram','✈️','telegram'],['Google','🔎','google'],['Haritalar','🗺️','maps'],
+ ['E-posta','✉️','mail'],['Paint','🎨','paint'],['Word','📘','word'],['Excel','📗','excel'],
+ ['PowerPoint','📙','powerpoint'],['Hava Durumu','🌤️','weather'],['Oyunlar','🎮','games'],['Görev Yöneticisi','📊','tasks'],
+ ['Ses Kaydedici','🎙️','recorder'],['Yardım','❔','help']
+];
+let z=20,openWindows={},installed=new Set(apps.map(a=>a[2]));
+const desktopIcons=document.getElementById('desktopIcons'),startGrid=document.getElementById('startGrid');
+function iconHTML(a){return `<span class="app-emoji">${a[1]}</span>${a[0]}`}
+function renderIcons(){
+ desktopIcons.innerHTML='';startGrid.innerHTML='';
+ apps.filter(a=>installed.has(a[2])).forEach(a=>{
+  const b=document.createElement('button');b.className='desk-icon';b.innerHTML=iconHTML(a);b.ondblclick=()=>launch(a[2]);b.onclick=()=>{document.querySelectorAll('.desk-icon').forEach(x=>x.style.background='');b.style.background='#ffffff28'};desktopIcons.appendChild(b);
+  const s=document.createElement('button');s.className='start-item';s.innerHTML=iconHTML(a);s.onclick=()=>launch(a[2]);startGrid.appendChild(s);
+ });
+}
+renderIcons();
+document.getElementById('startButton').onclick=()=>document.getElementById('startMenu').classList.toggle('show');
+document.addEventListener('click',e=>{if(!e.target.closest('#startMenu')&&!e.target.closest('#startButton'))document.getElementById('startMenu').classList.remove('show')});
+function showToast(t){const el=document.getElementById('toast');el.textContent=t;el.style.display='block';clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>el.style.display='none',2600)}
+function appById(id){return apps.find(a=>a[2]===id)||[id,'🧩',id]}
+function launch(id){
+ document.getElementById('startMenu').classList.remove('show');
+ if(openWindows[id]){const w=openWindows[id];w.style.display='flex';w.style.zIndex=++z;return}
+ const a=appById(id),win=document.createElement('section');win.className='window';win.style.zIndex=++z;win.dataset.app=id;
+ win.innerHTML=`<div class="titlebar"><strong>${a[1]} &nbsp; ${a[0]}</strong><div class="win-controls"><button title="Küçült" data-act="min">—</button><button title="Büyüt" data-act="max">□</button><button title="Kapat" data-act="close">×</button></div></div><div class="window-body">${contentFor(id)}</div>`;
+ document.getElementById('desktop').appendChild(win);openWindows[id]=win;
+ win.addEventListener('mousedown',()=>win.style.zIndex=++z);
+ win.querySelector('[data-act="close"]').onclick=()=>{if(id==='camera'&&window.cameraStream){window.cameraStream.getTracks().forEach(t=>t.stop());window.cameraStream=null}win.remove();delete openWindows[id];document.querySelector(`[data-task="${id}"]`)?.remove()};
+ win.querySelector('[data-act="min"]').onclick=()=>win.style.display='none';
+ win.querySelector('[data-act="max"]').onclick=()=>win.classList.toggle('maximized');
+ makeDraggable(win);
+ const task=document.createElement('button');task.className='task-app active';task.dataset.task=id;task.textContent=a[1];task.title=a[0];task.onclick=()=>{win.style.display=win.style.display==='none'?'flex':'none';win.style.zIndex=++z};document.getElementById('taskApps').appendChild(task);
+ bindApp(id,win);
+}
+function contentFor(id){
+ const noteText=localStorage.getItem('umutos-notes')||'';
+ if(id==='files')return `<h2>Bu Bilgisayar</h2><div class="app-grid">${[['📄','Belgeler'],['🖼️','Resimler'],['🎵','Müzik'],['⬇️','İndirilenler']].map(x=>`<div class="card">${x[0]} ${x[1]}</div>`).join('')}</div><p class="muted">UmutOS web sürümü dosyalarına tarayıcının indirme ve dosya seçme izinleriyle erişebilir.</p><input type="file" id="filePick" multiple>`;
+ if(id==='browser')return `<h2>İnternet</h2><p>Bir web adresi yaz:</p><div style="display:flex;gap:7px"><input id="webUrl" value="https://www.google.com"><button class="primary" id="goWeb">Git</button></div><p class="muted">Bazı siteler güvenlik nedeniyle başka sitelerin içinde açılmayı engeller. Böyle bir durumda yeni sekmede açılır.</p><div id="webResult" class="card">Hoş geldin! Bir adres gir.</div>`;
+ if(id==='camera')return `<h2>Kamera</h2><p>Kamerayı kullanmak için izin vermen gerekir.</p><button class="primary" id="startCamera">Kamerayı Aç</button><button class="secondary" id="stopCamera">Durdur</button><div class="card"><video id="cameraVideo" autoplay playsinline style="width:100%;max-height:300px;background:#111"></video></div><p id="cameraStatus" class="muted">Kamera henüz açılmadı.</p>`;
+ if(id==='photos')return `<h2>Fotoğraflar</h2><input type="file" accept="image/*" id="photoPick" multiple><div id="photoView" class="app-grid"></div>`;
+ if(id==='store')return `<h2>Umut Store</h2><p>UmutOS uygulama mağazası · 30 uygulama</p><div class="app-grid">${apps.map(a=>`<div class="app-tile"><span class="app-emoji">${a[1]}</span><b>${a[0]}</b><p><button class="secondary" data-install="${a[2]}">${installed.has(a[2])?'Yüklü':'Yükle'}</button></p></div>`).join('')}</div><small class="muted">Bu mağaza UmutOS için örnek uygulama kataloğudur; Google Play Store değildir.</small>`;
+ if(id==='settings')return `<h2>Ayarlar</h2><div class="card"><h3>Kişiselleştirme</h3><label>Vurgu rengi</label><input type="color" id="accentColor" value="#0078d7"></div><div class="card"><h3>Sistem</h3><p>İşletim sistemi: UmutOS Web</p><p>Tasarım: Windows 10 esintili</p><p>Uygulama kataloğu: 30</p></div>`;
+ if(id==='calculator')return `<div class="calc"><input class="calc-display" id="calcDisplay" value="0" readonly><div class="calc-grid">${['7','8','9','÷','4','5','6','×','1','2','3','−','C','0','=','+'].map(x=>`<button data-calc="${x}">${x}</button>`).join('')}</div></div>`;
+ if(id==='notes')return `<h2>Not Defteri</h2><textarea id="notesArea" placeholder="Notlarını buraya yaz...">${escapeHTML(noteText)}</textarea><p><button class="primary" id="saveNotes">Kaydet</button> <span id="noteStatus" class="muted"></span></p>`;
+ if(id==='calendar')return `<h2>Takvim</h2><div class="card"><h3>${new Date().toLocaleDateString('tr-TR',{month:'long',year:'numeric'})}</h3><input type="date" id="calDate"><p>Etkinlik notu</p><input id="calNote" placeholder="Örn. Proje teslimi"><button class="primary" id="saveCal">Etkinliği kaydet</button><p id="calStatus"></p></div>`;
+ if(id==='clock')return `<h2>Saat</h2><div id="bigClock" style="font-size:46px;text-align:center;padding:30px"></div><p style="text-align:center">Yerel bilgisayar saati</p>`;
+ if(id==='youtube')return externalApp('YouTube','https://www.youtube.com','Video izlemek için YouTube’u aç.'); 
+ if(id==='facebook')return externalApp('Facebook','https://www.facebook.com','Facebook hesabına giriş için siteyi aç.');
+ if(id==='instagram')return externalApp('Instagram','https://www.instagram.com','Instagram’ı aç.');
+ if(id==='whatsapp')return externalApp('WhatsApp','https://web.whatsapp.com','WhatsApp Web’i aç.');
+ if(id==='tiktok')return externalApp('TikTok','https://www.tiktok.com','TikTok’u aç.');
+ if(id==='telegram')return externalApp('Telegram','https://web.telegram.org','Telegram Web’i aç.');
+ if(id==='google')return externalApp('Google','https://www.google.com','Google’da arama yap.');
+ if(id==='maps')return externalApp('Haritalar','https://maps.google.com','Haritaları aç.');
+ if(id==='mail')return externalApp('E-posta','https://mail.google.com','E-posta hizmetini aç.');
+ if(id==='weather')return externalApp('Hava Durumu','https://www.google.com/search?q=hava+durumu','Güncel hava durumunu görüntüle.');
+ if(id==='music')return `<h2>Müzik</h2><p>Bilgisayarından bir ses dosyası seç.</p><input type="file" id="audioFile" accept="audio/*"><audio id="audioPlayer" controls style="width:100%;margin-top:15px"></audio>`;
+ if(id==='video')return `<h2>Video Oynatıcı</h2><input type="file" id="videoFile" accept="video/*"><video id="videoPlayer" controls style="width:100%;max-height:280px;margin-top:12px"></video>`;
+ if(id==='paint')return `<h2>Paint</h2><div style="display:flex;gap:8px;margin-bottom:8px"><input type="color" id="paintColor" value="#1769aa" style="width:55px"><button class="secondary" id="clearPaint">Temizle</button><button class="primary" id="savePaint">İndir</button></div><canvas id="paintCanvas" width="900" height="450" style="width:100%;background:white;border:1px solid #ccd"></canvas>`;
+ if(id==='word'||id==='excel'||id==='powerpoint')return `<h2>${appById(id)[0]}</h2><p>Basit metin çalışma alanı</p><textarea placeholder="İçeriğini buraya yaz..."></textarea><p class="muted">Bu, Word/Excel/PowerPoint'in gerçek masaüstü sürümü değil; UmutOS içindeki basit bir çalışma alanıdır.</p>`;
+ if(id==='games')return `<h2>Oyunlar</h2><div class="card"><h3>Sayı Tahmin Oyunu</h3><p>1 ile 10 arasında bir sayı tuttum.</p><input id="guess" type="number" min="1" max="10" placeholder="Tahminin"><button class="primary" id="guessBtn">Tahmin et</button><p id="guessResult"></p></div>`;
+ if(id==='tasks')return `<h2>Görev Yöneticisi</h2><p>Çalışan UmutOS pencereleri</p><div id="taskList" class="card"></div>`;
+ if(id==='recorder')return `<h2>Ses Kaydedici</h2><p>Tarayıcı mikrofon izni gerektirir. Bu örnekte kayıt özelliği tarayıcı desteğine bağlıdır.</p><button class="primary" id="recStart">Kaydı başlat</button><button class="secondary" id="recStop">Durdur</button><p id="recStatus"></p><audio id="recAudio" controls></audio>`;
+ return `<h2>${appById(id)[0]}</h2><div class="card"><p>UmutOS’a hoş geldin!</p><p>Bu uygulama için web sürümünde temel bir alan hazırlandı.</p></div>`;
+}
+function externalApp(name,url,desc){return `<h2>${name}</h2><div class="card"><p>${desc}</p><button class="primary" onclick="window.open('${url}','_blank','noopener')">Yeni sekmede aç ↗</button><p class="muted">Harici hizmetler kendi hesaplarını ve internet bağlantısını gerektirir.</p></div>`}
+function escapeHTML(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function bindApp(id,win){
+ const q=s=>win.querySelector(s);
+ if(id==='store')win.querySelectorAll('[data-install]').forEach(b=>b.onclick=()=>{const app=b.dataset.install;if(installed.has(app)){if(confirm('Bu uygulamayı kaldırmak istiyor musun?')){installed.delete(app);renderIcons();b.textContent='Yükle';showToast('Uygulama kaldırıldı.')}}else{installed.add(app);renderIcons();b.textContent='Yüklü';showToast('Uygulama yüklendi.')}});
+ if(id==='settings')q('#accentColor').oninput=e=>document.documentElement.style.setProperty('--accent',e.target.value);
+ if(id==='notes')q('#saveNotes').onclick=()=>{localStorage.setItem('umutos-notes',q('#notesArea').value);q('#noteStatus').textContent='Kaydedildi ✓'};
+ if(id==='camera'){q('#startCamera').onclick=async()=>{try{if(!navigator.mediaDevices?.getUserMedia)throw Error('Kamera bu ortamda desteklenmiyor. HTTPS bağlantısı gerekir.');window.cameraStream=await navigator.mediaDevices.getUserMedia({video:true});q('#cameraVideo').srcObject=window.cameraStream;q('#cameraStatus').textContent='Kamera açık.'}catch(e){q('#cameraStatus').textContent='Kamera açılamadı: '+e.message}};q('#stopCamera').onclick=()=>{if(window.cameraStream)window.cameraStream.getTracks().forEach(t=>t.stop());window.cameraStream=null;q('#cameraVideo').srcObject=null;q('#cameraStatus').textContent='Kamera durduruldu.'}}
+ if(id==='browser')q('#goWeb').onclick=()=>{let u=q('#webUrl').value.trim();if(!/^https?:\/\//i.test(u))u='https://'+u;window.open(u,'_blank','noopener');q('#webResult').textContent='Adres yeni sekmede açıldı: '+u};
+ if(id==='photos')q('#photoPick').onchange=e=>{q('#photoView').innerHTML='';[...e.target.files].forEach(f=>{let url=URL.createObjectURL(f),im=document.createElement('img');im.src=url;im.style='width:100%;border-radius:6px';q('#photoView').appendChild(im)})};
+ if(id==='calculator'){let expr='';q('#calcDisplay').value='0';win.querySelectorAll('[data-calc]').forEach(b=>b.onclick=()=>{let v=b.dataset.calc;if(v==='C'){expr='';q('#calcDisplay').value='0';return}if(v==='='){try{let safe=expr.replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-');if(!/^[0-9+*/(). -]+$/.test(safe))throw Error();q('#calcDisplay').value=String(Function('"use strict";return ('+safe+')')());expr=q('#calcDisplay').value}catch{q('#calcDisplay').value='Hata';expr=''}return}expr+=v;q('#calcDisplay').value=expr})}
+ if(id==='clock'){const tick=()=>{if(q('#bigClock'))q('#bigClock').textContent=new Date().toLocaleTimeString('tr-TR')};tick();win._tick=setInterval(tick,1000)}
+ if(id==='calendar')q('#saveCal').onclick=()=>{q('#calStatus').textContent=q('#calDate').value+' — '+q('#calNote').value+' (bu oturumluk örnek)'};
+ if(id==='music')q('#audioFile').onchange=e=>{if(e.target.files[0])q('#audioPlayer').src=URL.createObjectURL(e.target.files[0])};
+ if(id==='video')q('#videoFile').onchange=e=>{if(e.target.files[0])q('#videoPlayer').src=URL.createObjectURL(e.target.files[0])};
+ if(id==='paint'){const c=q('#paintCanvas'),ctx=c.getContext('2d');let drawing=false;c.onpointerdown=e=>{drawing=true;c.setPointerCapture(e.pointerId);ctx.beginPath();ctx.moveTo(e.offsetX*c.width/c.clientWidth,e.offsetY*c.height/c.clientHeight)};c.onpointermove=e=>{if(!drawing)return;ctx.strokeStyle=q('#paintColor').value;ctx.lineWidth=5;ctx.lineCap='round';ctx.lineTo(e.offsetX*c.width/c.clientWidth,e.offsetY*c.height/c.clientHeight);ctx.stroke()};c.onpointerup=()=>drawing=false;q('#clearPaint').onclick=()=>ctx.clearRect(0,0,c.width,c.height);q('#savePaint').onclick=()=>{let a=document.createElement('a');a.download='umutos-resim.png';a.href=c.toDataURL();a.click()}};
+ if(id==='games'){let secret=Math.floor(Math.random()*10)+1;q('#guessBtn').onclick=()=>{let n=Number(q('#guess').value);q('#guessResult').textContent=n===secret?'Bildin! 🎉':n<secret?'Daha büyük bir sayı dene.':'Daha küçük bir sayı dene.';if(n===secret)secret=Math.floor(Math.random()*10)+1}};
+ if(id==='tasks'){q('#taskList').innerHTML=Object.keys(openWindows).map(k=>'• '+appById(k)[0]).join('<br>')||'Açık pencere yok.'}
+ if(id==='recorder'){let recorder,chunks=[];q('#recStart').onclick=async()=>{try{let stream=await navigator.mediaDevices.getUserMedia({audio:true});recorder=new MediaRecorder(stream);chunks=[];recorder.ondataavailable=e=>chunks.push(e.data);recorder.onstop=()=>{q('#recAudio').src=URL.createObjectURL(new Blob(chunks,{type:'audio/webm'}));stream.getTracks().forEach(t=>t.stop())};recorder.start();q('#recStatus').textContent='Kayıt yapılıyor...'}catch(e){q('#recStatus').textContent='Mikrofon açılamadı: '+e.message}};q('#recStop').onclick=()=>{if(recorder?.state==='recording'){recorder.stop();q('#recStatus').textContent='Kayıt tamamlandı.'}}}
+}
+function makeDraggable(win){const bar=win.querySelector('.titlebar');let sx=0,sy=0,ox=0,oy=0,drag=false;bar.addEventListener('pointerdown',e=>{if(e.target.closest('button')||win.classList.contains('maximized'))return;drag=true;sx=e.clientX;sy=e.clientY;const r=win.getBoundingClientRect();ox=r.left;oy=r.top;bar.setPointerCapture(e.pointerId)});bar.addEventListener('pointermove',e=>{if(!drag)return;win.style.left=Math.max(0,ox+e.clientX-sx)+'px';win.style.top=Math.max(0,oy+e.clientY-sy)+'px'});bar.addEventListener('pointerup',()=>drag=false)}
+function updateClock(){document.getElementById('clock').innerHTML=new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})+'<br>'+new Date().toLocaleDateString('tr-TR')}
+updateClock();setInterval(updateClock,15000);
+</script>
+</body>
+</html>
