@@ -2,37 +2,37 @@
 <html lang="tr">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Car Parking Pro - 100 Araçlı Web Sürümü</title>
     <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; user-select: none; }
         body { background: #121212; color: white; overflow: hidden; display: flex; flex-direction: column; height: 100vh; }
         
         /* Üst Bilgi Paneli */
         #hud {
-            display: flex; justify-content: space-between; align-items: center;
-            padding: 15px 25px; background: rgba(20, 20, 25, 0.95);
+            display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+            padding: 10px 15px; background: rgba(20, 20, 25, 0.95);
             border-bottom: 2px solid #00d2ff; z-index: 10;
         }
-        .stat-box { background: #222; padding: 8px 16px; border-radius: 8px; border: 1px solid #444; font-weight: bold; }
+        .stat-box { background: #222; padding: 6px 12px; border-radius: 8px; border: 1px solid #444; font-weight: bold; font-size: 13px; }
         .money { color: #2ecc71; }
         .level { color: #f1c40f; }
-        .online { color: #00d2ff; font-size: 0.9em; }
+        .online { color: #00d2ff; }
 
         /* Ana Oyun Alanı */
-        #game-container { position: relative; flex: 1; display: flex; justify-content: center; align-items: center; background: #2c3e50; }
-        canvas { background: #34495e; box-shadow: 0 0 30px rgba(0,0,0,0.8); border: 3px solid #1a252f; }
+        #game-container { position: relative; flex: 1; display: flex; justify-content: center; align-items: center; background: #2c3e50; overflow: hidden; }
+        canvas { background: #34495e; box-shadow: 0 0 30px rgba(0,0,0,0.8); border: 3px solid #1a252f; max-width: 100%; max-height: 100%; }
 
         /* Garaj Modalı */
         #garage-modal {
             position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
-            width: 90%; max-width: 600px; background: rgba(18, 18, 24, 0.98);
-            border: 2px solid #00d2ff; border-radius: 15px; padding: 25px;
-            display: none; flex-direction: column; gap: 15px; z-index: 20;
-            box-shadow: 0 0 50px rgba(0, 210, 255, 0.3);
+            width: 92%; max-width: 500px; background: rgba(18, 18, 24, 0.98);
+            border: 2px solid #00d2ff; border-radius: 15px; padding: 20px;
+            display: none; flex-direction: column; gap: 15px; z-index: 30;
+            box-shadow: 0 0 50px rgba(0, 210, 255, 0.4);
         }
         .car-preview {
-            height: 140px; background: #1e1e26; border-radius: 10px;
+            height: 120px; background: #1e1e26; border-radius: 10px;
             display: flex; flex-direction: column; justify-content: center; align-items: center;
             border: 1px solid #333; position: relative;
         }
@@ -41,77 +41,88 @@
         
         .garage-controls { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
         button {
-            padding: 10px 18px; border: none; border-radius: 8px; cursor: pointer;
-            font-weight: bold; font-size: 14px; transition: 0.2s;
+            padding: 10px 15px; border: none; border-radius: 8px; cursor: pointer;
+            font-weight: bold; font-size: 13px; transition: 0.2s;
         }
         .btn-primary { background: #00d2ff; color: #000; }
-        .btn-primary:hover { background: #00a8cc; }
         .btn-success { background: #2ecc71; color: #000; }
         .btn-danger { background: #e74c3c; color: white; }
-        .btn-nav { background: #333; color: white; font-size: 18px; }
+        .btn-nav { background: #333; color: white; font-size: 16px; }
 
-        /* Bildirim ve Kontroller */
+        /* Bildirim */
         #notification {
-            position: absolute; top: 80px; left: 50%; transform: translateX(-50%);
-            background: #2ecc71; color: #000; padding: 10px 25px; border-radius: 20px;
-            font-weight: bold; display: none; z-index: 15; box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+            position: absolute; top: 70px; left: 50%; transform: translateX(-50%);
+            background: #2ecc71; color: #000; padding: 10px 20px; border-radius: 20px;
+            font-weight: bold; display: none; z-index: 25; text-align: center; font-size: 14px;
         }
-        #controls-hint {
-            position: absolute; bottom: 15px; left: 20px; background: rgba(0,0,0,0.6);
-            padding: 8px 15px; border-radius: 8px; font-size: 13px; color: #ccc;
+
+        /* Dokunmatik Mobil Kontroller */
+        #touch-controls {
+            position: absolute; bottom: 15px; left: 0; width: 100%;
+            display: flex; justify-content: space-between; padding: 0 20px; z-index: 20; pointer-events: none;
         }
+        .control-group { display: flex; gap: 12px; pointer-events: auto; }
+        .t-btn {
+            width: 58px; height: 58px; background: rgba(255, 255, 255, 0.15);
+            border: 2px solid rgba(255, 255, 255, 0.4); border-radius: 50%;
+            color: white; font-size: 20px; font-weight: bold;
+            display: flex; justify-content: center; align-items: center;
+        }
+        .t-btn:active { background: rgba(0, 210, 255, 0.5); }
     </style>
 </head>
 <body>
 
-    <!-- Üst Panel -->
     <div id="hud">
         <div class="stat-box level" id="ui-level">Level: 1 (XP: 0/100)</div>
-        <div class="stat-box online">● Çevrimiçi Oda: 4 Oyuncu Aktif</div>
-        <div class="stat-box money" id="ui-money">Para: 1.500 TL</div>
-        <button class="btn-primary" onclick="toggleGarage()">🚗 GARAJ (100 ARAÇ)</button>
+        <div class="stat-box online">● 4 Oyuncu</div>
+        <div class="stat-box money" id="ui-money">1.500 TL</div>
+        <button class="btn-primary" onclick="toggleGarage()">🚗 GARAJ (100)</button>
     </div>
 
-    <!-- Bildirim -->
-    <div id="notification">Park Başarılı! +500 TL & +50 XP</div>
+    <div id="notification">Park Başarılı!</div>
 
-    <!-- Oyun Ekranı -->
     <div id="game-container">
         <canvas id="gameCanvas" width="900" height="550"></canvas>
-        <div id="controls-hint">Kontroller: <b>W A S D</b> veya <b>Yön Tuşları</b> | El Freni: <b>Boşluk (Space)</b> | Sarı alana park et ve 2 sn bekle!</div>
+
+        <!-- Dokunmatik Kontroller (Telefon ve Tablet için) -->
+        <div id="touch-controls">
+            <div class="control-group">
+                <div class="t-btn" id="btn-left">◀</div>
+                <div class="t-btn" id="btn-right">▶</div>
+            </div>
+            <div class="control-group">
+                <div class="t-btn" id="btn-down" style="background: rgba(231, 76, 60, 0.3);">FREN</div>
+                <div class="t-btn" id="btn-up" style="background: rgba(46, 204, 113, 0.3);">GAZ</div>
+            </div>
+        </div>
 
         <!-- 100 Araçlık Garaj Penceresi -->
         <div id="garage-modal">
             <div style="display:flex; justify-content:space-between; align-items:center;">
-                <h2 id="car-title">Araç #1 - Şehir Kompakt</h2>
-                <button class="btn-danger" onclick="toggleGarage()">X</button>
+                <h3 id="car-title">Araç #1</h3>
+                <button class="btn-danger" onclick="toggleGarage()">OYUNA DÖN (X)</button>
             </div>
             
             <div class="car-preview">
                 <div id="car-visual-box" class="car-visual" style="background: #e74c3c;"></div>
-                <p id="car-specs" style="margin-top: 15px; color: #aaa; font-size: 13px;">Hız: 100 | Yol Tutuş: Orta</p>
+                <p id="car-specs" style="margin-top: 12px; color: #aaa; font-size: 12px;">Hız: 140 km/s</p>
             </div>
 
             <div class="garage-controls">
-                <button class="btn-nav" onclick="changeCar(-1)">◀ Önceki</button>
+                <button class="btn-nav" onclick="changeCar(-1)">◀</button>
                 <div style="text-align: center;">
-                    <div id="car-req" style="font-size: 13px; color: #f1c40f; margin-bottom: 5px;">Gerekli Level: 1</div>
+                    <div id="car-req" style="font-size: 12px; color: #f1c40f; margin-bottom: 5px;">Gerekli Level: 1</div>
                     <button id="btn-action" class="btn-success" onclick="buyOrSelectCar()">SEÇİLİ ARAÇ</button>
                 </div>
-                <button class="btn-nav" onclick="changeCar(1)">Sonraki ▶</button>
+                <button class="btn-nav" onclick="changeCar(1)">▶</button>
             </div>
-            <div style="text-align: center; font-size: 12px; color: #777;">Not: Tüm araçlar lisanssız özel tasarımdır.</div>
         </div>
     </div>
 
     <script>
-        // --- 1. OYUN VERİLERİ VE KAYIT SİSTEMİ ---
         let playerData = JSON.parse(localStorage.getItem('carGameSave')) || {
-            money: 1500,
-            level: 1,
-            xp: 0,
-            selectedCar: 0,
-            unlockedCars: [0]
+            money: 1500, level: 1, xp: 0, selectedCar: 0, unlockedCars: [0]
         };
 
         function saveGame() {
@@ -119,32 +130,28 @@
             updateHUD();
         }
 
-        // --- 2. 100 MARKASIZ ARAÇ ÜRETİCİSİ ---
         const carPrefixes = ["Bavaria", "Stuttgart", "Tokyo", "Milano", "Detroit", "Madrid", "Seoul", "Londra", "Modena", "Viyana"];
         const carTypes = ["S-Line", "GT", "Turbo", "Coupe", "Sedan", "Drift", "RS", "Sport", "V8", "Hyper"];
         const colors = ["#e74c3c", "#3498db", "#2ecc71", "#f1c40f", "#9b59b6", "#e67e22", "#1abc9c", "#ecf0f1", "#95a5a6", "#ff007f"];
 
         const cars = [];
         for (let i = 0; i < 100; i++) {
-            let prefix = carPrefixes[i % carPrefixes.length];
-            let type = carTypes[Math.floor(i / 10) % carTypes.length];
             cars.push({
                 id: i,
-                name: `${prefix} ${type} ${100 + i * 5}`,
+                name: `${carPrefixes[i % 10]} ${carTypes[Math.floor(i / 10) % 10]} ${100 + i * 5}`,
                 price: i === 0 ? 0 : (i * 1200),
-                reqLevel: Math.floor(i / 3) + 1, // Her 3 arabada bir level sınırı artar
+                reqLevel: Math.floor(i / 3) + 1,
                 maxSpeed: 4 + (i * 0.08),
                 turnSpeed: 0.045 + (i * 0.0002),
-                color: colors[i % colors.length]
+                color: colors[i % 10]
             });
         }
 
         let viewingCarIndex = playerData.selectedCar;
 
-        // --- 3. ARAYÜZ VE GARAJ FONKSİYONLARI ---
         function updateHUD() {
-            document.getElementById('ui-money').innerText = `Para: ${playerData.money.toLocaleString()} TL`;
-            document.getElementById('ui-level').innerText = `Level: ${playerData.level} (XP: ${playerData.xp}/${playerData.level * 100})`;
+            document.getElementById('ui-money').innerText = `${playerData.money.toLocaleString()} TL`;
+            document.getElementById('ui-level').innerText = `Lvl ${playerData.level} (${playerData.xp}/${playerData.level * 100})`;
         }
 
         function toggleGarage() {
@@ -166,7 +173,7 @@
 
             document.getElementById('car-title').innerText = `#${car.id + 1} - ${car.name}`;
             document.getElementById('car-visual-box').style.background = car.color;
-            document.getElementById('car-specs').innerText = `Maksimum Hız: ${Math.round(car.maxSpeed * 35)} km/s | Yol Tutuş: %${Math.min(100, 60 + car.id)}`;
+            document.getElementById('car-specs').innerText = `Hız: ${Math.round(car.maxSpeed * 35)} km/s | Yol Tutuş: %${Math.min(100, 60 + car.id)}`;
             document.getElementById('car-req').innerText = `Gerekli Level: ${car.reqLevel}`;
 
             const btn = document.getElementById('btn-action');
@@ -197,16 +204,16 @@
                     return;
                 }
                 if (playerData.money >= car.price) {
-                    playerData.money -= car.price;
-                    playerData.unlockedCars.push(car.id);
-                    playerData.selectedCar = car.id;
-                    player.color = car.color;
-                    player.maxSpeed = car.maxSpeed;
-                    player.turnSpeed = car.turnSpeed;
-                    saveGame();
+playerData.money -= car.price;
+playerData.unlockedCars.push(car.id);
+playerData.selectedCar = car.id;
+player.color = car.color;
+player.maxSpeed = car.maxSpeed;
+player.turnSpeed = car.turnSpeed;
+saveGame();
 renderGarage();
 } else {
-alert("Yetersiz bakiye! Park görevlerini tamamlayarak para kazan.");
+alert("Yetersiz bakiye! Sarı alana park ederek para kazan.");
 }
 }
 }
@@ -216,7 +223,6 @@ notif.innerText = text;
 notif.style.display = 'block';
 setTimeout(() => { notif.style.display = 'none'; }, 3000);
 }
-// --- 4. OYUN MOTORU VE FİZİK ---
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
 const activeCarData = cars[playerData.selectedCar];
@@ -227,32 +233,39 @@ maxSpeed: activeCarData.maxSpeed,
 turnSpeed: activeCarData.turnSpeed,
 color: activeCarData.color
 };
-// Çok Oyunculu Simülasyon Botları (Diğer Oyuncular)
 const otherPlayers = [
 { name: "Ahmet_TR", x: 300, y: 120, angle: 0, speed: 2.5, color: "#3498db", turnTimer: 0 },
 { name: "DriftKing", x: 600, y: 420, angle: Math.PI, speed: 3.2, color: "#9b59b6", turnTimer: 0 },
 { name: "ProDriver", x: 450, y: 250, angle: 1.5, speed: 2.0, color: "#e67e22", turnTimer: 0 }
 ];
-// Park Hedefi
-let parkingSpot = { x: 750, y: 100, width: 70, height: 45, timer: 0 };
+let parkingSpot = { x: 720, y: 100, width: 75, height: 48, timer: 0 };
 function relocateParkingSpot() {
-parkingSpot.x = 100 + Math.random() * 700;
-parkingSpot.y = 80 + Math.random() * 380;
+parkingSpot.x = 80 + Math.random() * 720;
+parkingSpot.y = 70 + Math.random() * 400;
 parkingSpot.timer = 0;
 }
 const keys = {};
 window.addEventListener('keydown', e => keys[e.code] = true);
 window.addEventListener('keyup', e => keys[e.code] = false);
+// Dokunmatik Kontrolleri Bağlama
+function bindTouch(id, keyCode) {
+const el = document.getElementById(id);
+el.addEventListener('touchstart', (e) => { e.preventDefault(); keys[keyCode] = true; });
+el.addEventListener('touchend', (e) => { e.preventDefault(); keys[keyCode] = false; });
+el.addEventListener('mousedown', () => keys[keyCode] = true);
+el.addEventListener('mouseup', () => keys[keyCode] = false);
+}
+bindTouch('btn-left', 'ArrowLeft');
+bindTouch('btn-right', 'ArrowRight');
+bindTouch('btn-up', 'ArrowUp');
+bindTouch('btn-down', 'ArrowDown');
 function update() {
-// Oyuncu Kontrolleri
 if (keys['ArrowUp'] || keys['KeyW']) player.speed += 0.15;
 if (keys['ArrowDown'] || keys['KeyS']) player.speed -= 0.15;
-if (keys['Space']) player.speed *= 0.85; // El freni
-// Sürtünme ve Hız Sınırı
+if (keys['Space']) player.speed *= 0.85;
 player.speed *= 0.96;
 if (player.speed > player.maxSpeed) player.speed = player.maxSpeed;
 if (player.speed < -player.maxSpeed / 2) player.speed = -player.maxSpeed / 2;
-// Direksiyon (Sadece hareket ederken döner)
 if (Math.abs(player.speed) > 0.2) {
 const dir = player.speed > 0 ? 1 : -1;
 if (keys['ArrowLeft'] || keys['KeyA']) player.angle -= player.turnSpeed * dir;
@@ -260,10 +273,8 @@ if (keys['ArrowRight'] || keys['KeyD']) player.angle += player.turnSpeed * dir;
 }
 player.x += Math.cos(player.angle) * player.speed;
 player.y += Math.sin(player.angle) * player.speed;
-// Harita Sınırları
 player.x = Math.max(25, Math.min(canvas.width - 25, player.x));
 player.y = Math.max(25, Math.min(canvas.height - 25, player.y));
-// Diğer Oyuncuların Hareketi
 otherPlayers.forEach(bot => {
 bot.turnTimer++;
 if (bot.turnTimer > 60) {
@@ -276,9 +287,8 @@ if (bot.x < 40 || bot.x > canvas.width - 40 || bot.y < 40 || bot.y > canvas.heig
 bot.angle += Math.PI;
 }
 });
-// Park Kontrolü
 const dist = Math.hypot(player.x - (parkingSpot.x + parkingSpot.width/2), player.y - (parkingSpot.y + parkingSpot.height/2));
-if (dist < 35 && Math.abs(player.speed) < 0.3) {
+if (dist < 40 && Math.abs(player.speed) < 0.35) {
 parkingSpot.timer += 1/60;
 if (parkingSpot.timer >= 2.0) {
 const rewardMoney = 400 + (playerData.level * 100);
@@ -288,7 +298,7 @@ playerData.xp += rewardXP;
 if (playerData.xp >= playerData.level * 100) {
 playerData.xp -= playerData.level * 100;
 playerData.level++;
-showNotification(TEBRİKLER! LEVEL ${playerData.level} OLDUN! (+${rewardMoney} TL));
+showNotification(LEVEL ${playerData.level} OLDUN! (+${rewardMoney} TL));
 } else {
 showNotification(Park Başarılı! +${rewardMoney} TL & +${rewardXP} XP);
 }
@@ -303,23 +313,19 @@ function drawCar(x, y, width, height, angle, color, label) {
 ctx.save();
 ctx.translate(x, y);
 ctx.rotate(angle);
-// Gölge
 ctx.fillStyle = "rgba(0,0,0,0.4)";
 ctx.fillRect(-width/2 + 3, -height/2 + 3, width, height);
-// Gövde
 ctx.fillStyle = color;
 ctx.fillRect(-width/2, -height/2, width, height);
 ctx.strokeStyle = "#fff";
 ctx.lineWidth = 1.5;
 ctx.strokeRect(-width/2, -height/2, width, height);
-// Ön Cam ve Farlar
 ctx.fillStyle = "#111";
 ctx.fillRect(width/6, -height/2 + 3, width/4, height - 6);
 ctx.fillStyle = "#f1c40f";
 ctx.fillRect(width/2 - 2, -height/2 + 2, 3, 4);
 ctx.fillRect(width/2 - 2, height/2 - 6, 3, 4);
 ctx.restore();
-// İsim Etiketi
 if (label) {
 ctx.fillStyle = "white";
 ctx.font = "11px Arial";
@@ -329,31 +335,27 @@ ctx.fillText(label, x, y - 20);
 }
 function draw() {
 ctx.clearRect(0, 0, canvas.width, canvas.height);
-// Yol Çizgileri
-ctx.strokeStyle = "rgba(255,255,255,0.1)";
+// Asfalt ve Yol Çizgileri
+ctx.strokeStyle = "rgba(255,255,255,0.15)";
 ctx.lineWidth = 2;
-ctx.setLineDash([20, 20]);
-ctx.strokeRect(50, 50, canvas.width - 100, canvas.height - 100);
+ctx.strokeRect(40, 40, canvas.width - 80, canvas.height - 80);
 ctx.beginPath();
 ctx.moveTo(0, canvas.height/2);
 ctx.lineTo(canvas.width, canvas.height/2);
 ctx.stroke();
-ctx.setLineDash([]);
-// Park Alanı Çizimi
+// Sarı Park Alanı
 ctx.strokeStyle = parkingSpot.timer > 0 ? "#2ecc71" : "#f1c40f";
 ctx.lineWidth = 3;
 ctx.strokeRect(parkingSpot.x, parkingSpot.y, parkingSpot.width, parkingSpot.height);
-ctx.fillStyle = parkingSpot.timer > 0 ? "rgba(46, 204, 113, 0.3)" : "rgba(241, 196, 15, 0.15)";
+ctx.fillStyle = parkingSpot.timer > 0 ? "rgba(46, 204, 113, 0.35)" : "rgba(241, 196, 15, 0.2)";
 ctx.fillRect(parkingSpot.x, parkingSpot.y, parkingSpot.width, parkingSpot.height);
 ctx.fillStyle = "#fff";
 ctx.font = "bold 12px Arial";
 ctx.textAlign = "center";
-ctx.fillText(parkingSpot.timer > 0 ? BEKLE: ${(2 - parkingSpot.timer).toFixed(1)}s : "PARK ALANI", parkingSpot.x + parkingSpot.width/2, parkingSpot.y + parkingSpot.height/2 + 4);
-// Diğer Oyuncuları Çiz
+ctx.fillText(parkingSpot.timer > 0 ? BEKLE: ${(2 - parkingSpot.timer).toFixed(1)}s : "PARK ET", parkingSpot.x + parkingSpot.width/2, parkingSpot.y + parkingSpot.height/2 + 4);
 otherPlayers.forEach(bot => {
 drawCar(bot.x, bot.y, 44, 22, bot.angle, bot.color, bot.name);
 });
-// Oyuncuyu Çiz
 drawCar(player.x, player.y, player.width, player.height, player.angle, player.color, "SEN");
 }
 function gameLoop() {
