@@ -1,165 +1,365 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>UmutOS — Web Masaüstü</title>
-<style>
-:root{--accent:#0078d7;--task:rgba(20,25,32,.92);--glass:rgba(245,248,252,.94);--ink:#17202b}
-*{box-sizing:border-box}body{margin:0;font-family:"Segoe UI",Arial,sans-serif;color:var(--ink);overflow:hidden;background:#071b35}
-button,input,textarea{font:inherit}button{cursor:pointer}
-#desktop{height:100vh;width:100vw;position:relative;overflow:hidden;background:linear-gradient(135deg,#071b35 0%,#07558a 48%,#27a6c7 100%)}
-.wallpaper{position:absolute;inset:0;overflow:hidden;pointer-events:none}
-.wallpaper:before{content:"";position:absolute;width:75vw;height:75vw;border:2px solid #ffffff18;border-radius:50%;left:48%;top:48%;transform:translate(-50%,-50%);box-shadow:0 0 0 5vw #ffffff08,0 0 0 11vw #ffffff06}
-.wallpaper:after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 70% 30%,#48d8e655,transparent 42%),linear-gradient(120deg,transparent 48%,#ffffff0c 49%,transparent 50%)}
-#desktopIcons{position:absolute;top:18px;left:16px;display:grid;grid-auto-flow:row;grid-template-columns:86px;gap:8px;z-index:1}
-.desk-icon{width:82px;min-height:76px;border:1px solid transparent;background:transparent;color:white;text-shadow:0 1px 3px #000;text-align:center;border-radius:5px;padding:6px 3px;font-size:12px}
-.desk-icon:hover,.desk-icon:focus{background:#ffffff22;border-color:#ffffff44;outline:none}
-.app-emoji{display:block;font-size:30px;margin-bottom:4px;text-shadow:none}
-#taskbar{height:48px;position:absolute;bottom:0;left:0;right:0;background:var(--task);backdrop-filter:blur(18px);display:flex;align-items:center;z-index:1000;color:white;padding:0 10px;gap:7px}
-#startButton{height:38px;width:42px;border:0;background:transparent;color:white;font-size:23px;border-radius:4px}
-#startButton:hover,#taskbar button:hover{background:#ffffff20}
-#taskApps{display:flex;gap:4px;align-items:center;flex:1;overflow:auto}
-.task-app{height:38px;min-width:42px;padding:0 10px;background:transparent;color:white;border:0;border-bottom:2px solid transparent;border-radius:3px}
-.task-app.active{border-bottom-color:#63c7ff;background:#ffffff16}
-#clock{font-size:12px;text-align:right;line-height:1.35;padding:0 8px;white-space:nowrap}
-#startMenu{display:none;position:absolute;bottom:54px;left:10px;width:min(590px,calc(100vw - 20px));height:min(570px,calc(100vh - 70px));background:rgba(24,35,50,.97);color:white;border:1px solid #ffffff30;box-shadow:0 12px 40px #0008;backdrop-filter:blur(20px);z-index:999;border-radius:5px;padding:22px;overflow:auto}
-#startMenu.show{display:block}
-.start-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
-.start-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.start-item{border:0;background:transparent;color:white;border-radius:5px;padding:12px 4px;min-height:78px}
-.start-item:hover{background:#ffffff20}
-.start-item .app-emoji{font-size:27px}
-.start-bottom{position:absolute;bottom:0;left:0;right:0;padding:12px 20px;background:#ffffff10;display:flex;justify-content:space-between}
-.window{position:absolute;top:80px;left:150px;width:min(720px,calc(100vw - 24px));height:min(500px,calc(100vh - 100px));min-width:280px;min-height:180px;background:var(--glass);border:1px solid #ffffffaa;border-radius:7px;box-shadow:0 15px 45px #0006;display:flex;flex-direction:column;overflow:hidden;z-index:10}
-.titlebar{height:38px;flex:none;background:#f8fafc;display:flex;align-items:center;justify-content:space-between;padding-left:13px;border-bottom:1px solid #dce2e8;cursor:move;user-select:none}
-.titlebar strong{font-size:13px;font-weight:600}.win-controls{display:flex;height:100%}.win-controls button{width:43px;border:0;background:transparent;color:#26313d}.win-controls button:hover{background:#dce5ed}.win-controls button:last-child:hover{background:#e81123;color:white}
-.window-body{padding:18px;overflow:auto;flex:1;background:#f7f9fc}
-.window.maximized{top:0!important;left:0!important;width:100%!important;height:calc(100% - 48px)!important;border-radius:0}
-.card{background:white;border:1px solid #e1e6ed;border-radius:7px;padding:14px;margin:8px 0}
-.primary{background:var(--accent);color:white;border:0;border-radius:4px;padding:9px 14px}.secondary{background:#e8eef5;border:1px solid #d3dce6;border-radius:4px;padding:8px 12px;color:#1c2a39}
-input,textarea{border:1px solid #b9c5d2;border-radius:4px;padding:9px;width:100%;background:white;color:#17202b}
-textarea{min-height:150px;resize:vertical}
-.app-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:9px}
-.app-tile{background:white;border:1px solid #e0e6ed;border-radius:7px;padding:13px 8px;text-align:center;color:#1b2733}
-.app-tile:hover{border-color:#73b8e8;box-shadow:0 3px 10px #0001}
-.app-tile .app-emoji{font-size:29px}
-.calc{max-width:300px}.calc-display{text-align:right;font-size:26px;margin-bottom:9px}.calc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}.calc-grid button{padding:14px 4px;border:1px solid #d5dde6;background:white;border-radius:4px}
-#toast{position:absolute;bottom:62px;right:16px;background:#172333;color:white;padding:10px 15px;border-radius:5px;display:none;z-index:2000;font-size:13px;box-shadow:0 4px 15px #0005}
-a{color:#0067b8}small.muted{color:#647386}
-@media(max-width:520px){#desktopIcons{grid-template-columns:repeat(2,78px);grid-auto-flow:column;grid-template-rows:repeat(5,75px)}.start-grid{grid-template-columns:repeat(3,1fr)}.window{left:8px!important;top:55px!important;width:calc(100vw - 16px)!important;height:calc(100vh - 112px)!important}}
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Car Parking Pro - 100 Araçlı Web Sürümü</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background: #121212; color: white; overflow: hidden; display: flex; flex-direction: column; height: 100vh; }
+        
+        /* Üst Bilgi Paneli */
+        #hud {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 15px 25px; background: rgba(20, 20, 25, 0.95);
+            border-bottom: 2px solid #00d2ff; z-index: 10;
+        }
+        .stat-box { background: #222; padding: 8px 16px; border-radius: 8px; border: 1px solid #444; font-weight: bold; }
+        .money { color: #2ecc71; }
+        .level { color: #f1c40f; }
+        .online { color: #00d2ff; font-size: 0.9em; }
+
+        /* Ana Oyun Alanı */
+        #game-container { position: relative; flex: 1; display: flex; justify-content: center; align-items: center; background: #2c3e50; }
+        canvas { background: #34495e; box-shadow: 0 0 30px rgba(0,0,0,0.8); border: 3px solid #1a252f; }
+
+        /* Garaj Modalı */
+        #garage-modal {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            width: 90%; max-width: 600px; background: rgba(18, 18, 24, 0.98);
+            border: 2px solid #00d2ff; border-radius: 15px; padding: 25px;
+            display: none; flex-direction: column; gap: 15px; z-index: 20;
+            box-shadow: 0 0 50px rgba(0, 210, 255, 0.3);
+        }
+        .car-preview {
+            height: 140px; background: #1e1e26; border-radius: 10px;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            border: 1px solid #333; position: relative;
+        }
+        .car-visual { width: 90px; height: 45px; border-radius: 8px; border: 2px solid white; position: relative; transition: 0.3s; }
+        .car-visual::after { content: ''; position: absolute; right: 12px; top: 5px; width: 20px; height: 31px; background: rgba(0,0,0,0.6); border-radius: 3px; }
+        
+        .garage-controls { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+        button {
+            padding: 10px 18px; border: none; border-radius: 8px; cursor: pointer;
+            font-weight: bold; font-size: 14px; transition: 0.2s;
+        }
+        .btn-primary { background: #00d2ff; color: #000; }
+        .btn-primary:hover { background: #00a8cc; }
+        .btn-success { background: #2ecc71; color: #000; }
+        .btn-danger { background: #e74c3c; color: white; }
+        .btn-nav { background: #333; color: white; font-size: 18px; }
+
+        /* Bildirim ve Kontroller */
+        #notification {
+            position: absolute; top: 80px; left: 50%; transform: translateX(-50%);
+            background: #2ecc71; color: #000; padding: 10px 25px; border-radius: 20px;
+            font-weight: bold; display: none; z-index: 15; box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+        }
+        #controls-hint {
+            position: absolute; bottom: 15px; left: 20px; background: rgba(0,0,0,0.6);
+            padding: 8px 15px; border-radius: 8px; font-size: 13px; color: #ccc;
+        }
+    </style>
 </head>
 <body>
-<div id="desktop">
- <div class="wallpaper"></div>
- <div id="desktopIcons"></div>
- <div id="startMenu">
-  <div class="start-top"><strong>UmutOS</strong><span style="font-size:12px;color:#c8d5e2">Başlat</span></div>
-  <div style="font-size:12px;color:#c8d5e2;margin-bottom:10px">Sabitlenmiş uygulamalar</div>
-  <div class="start-grid" id="startGrid"></div>
-  <div class="start-bottom"><span>👤 Umut</span><button onclick="showToast('UmutOS web sürümü açık.')" style="background:transparent;color:white;border:0">⏻ Güç</button></div>
- </div>
- <div id="taskbar"><button id="startButton" title="Başlat">⊞</button><div id="taskApps"></div><div id="clock"></div></div>
- <div id="toast"></div>
-</div>
-<script>
-const apps = [
- ['Dosya Gezgini','📁','files'],['Tarayıcı','🌐','browser'],['Kamera','📷','camera'],['Fotoğraflar','🖼️','photos'],
- ['Umut Store','🛍️','store'],['Ayarlar','⚙️','settings'],['Hesap Makinesi','🧮','calculator'],['Not Defteri','📝','notes'],
- ['Takvim','📅','calendar'],['Saat','⏰','clock'],['Müzik','🎵','music'],['Video Oynatıcı','🎬','video'],
- ['YouTube','▶️','youtube'],['Facebook','f','facebook'],['Instagram','📸','instagram'],['WhatsApp','💬','whatsapp'],
- ['TikTok','♪','tiktok'],['Telegram','✈️','telegram'],['Google','🔎','google'],['Haritalar','🗺️','maps'],
- ['E-posta','✉️','mail'],['Paint','🎨','paint'],['Word','📘','word'],['Excel','📗','excel'],
- ['PowerPoint','📙','powerpoint'],['Hava Durumu','🌤️','weather'],['Oyunlar','🎮','games'],['Görev Yöneticisi','📊','tasks'],
- ['Umut Mesaj','📞','message'],['Yardım','❔','help']
+
+    <!-- Üst Panel -->
+    <div id="hud">
+        <div class="stat-box level" id="ui-level">Level: 1 (XP: 0/100)</div>
+        <div class="stat-box online">● Çevrimiçi Oda: 4 Oyuncu Aktif</div>
+        <div class="stat-box money" id="ui-money">Para: 1.500 TL</div>
+        <button class="btn-primary" onclick="toggleGarage()">🚗 GARAJ (100 ARAÇ)</button>
+    </div>
+
+    <!-- Bildirim -->
+    <div id="notification">Park Başarılı! +500 TL & +50 XP</div>
+
+    <!-- Oyun Ekranı -->
+    <div id="game-container">
+        <canvas id="gameCanvas" width="900" height="550"></canvas>
+        <div id="controls-hint">Kontroller: <b>W A S D</b> veya <b>Yön Tuşları</b> | El Freni: <b>Boşluk (Space)</b> | Sarı alana park et ve 2 sn bekle!</div>
+
+        <!-- 100 Araçlık Garaj Penceresi -->
+        <div id="garage-modal">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+                <h2 id="car-title">Araç #1 - Şehir Kompakt</h2>
+                <button class="btn-danger" onclick="toggleGarage()">X</button>
+            </div>
+            
+            <div class="car-preview">
+                <div id="car-visual-box" class="car-visual" style="background: #e74c3c;"></div>
+                <p id="car-specs" style="margin-top: 15px; color: #aaa; font-size: 13px;">Hız: 100 | Yol Tutuş: Orta</p>
+            </div>
+
+            <div class="garage-controls">
+                <button class="btn-nav" onclick="changeCar(-1)">◀ Önceki</button>
+                <div style="text-align: center;">
+                    <div id="car-req" style="font-size: 13px; color: #f1c40f; margin-bottom: 5px;">Gerekli Level: 1</div>
+                    <button id="btn-action" class="btn-success" onclick="buyOrSelectCar()">SEÇİLİ ARAÇ</button>
+                </div>
+                <button class="btn-nav" onclick="changeCar(1)">Sonraki ▶</button>
+            </div>
+            <div style="text-align: center; font-size: 12px; color: #777;">Not: Tüm araçlar lisanssız özel tasarımdır.</div>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. OYUN VERİLERİ VE KAYIT SİSTEMİ ---
+        let playerData = JSON.parse(localStorage.getItem('carGameSave')) || {
+            money: 1500,
+            level: 1,
+            xp: 0,
+            selectedCar: 0,
+            unlockedCars: [0]
+        };
+
+        function saveGame() {
+            localStorage.setItem('carGameSave', JSON.stringify(playerData));
+            updateHUD();
+        }
+
+        // --- 2. 100 MARKASIZ ARAÇ ÜRETİCİSİ ---
+        const carPrefixes = ["Bavaria", "Stuttgart", "Tokyo", "Milano", "Detroit", "Madrid", "Seoul", "Londra", "Modena", "Viyana"];
+        const carTypes = ["S-Line", "GT", "Turbo", "Coupe", "Sedan", "Drift", "RS", "Sport", "V8", "Hyper"];
+        const colors = ["#e74c3c", "#3498db", "#2ecc71", "#f1c40f", "#9b59b6", "#e67e22", "#1abc9c", "#ecf0f1", "#95a5a6", "#ff007f"];
+
+        const cars = [];
+        for (let i = 0; i < 100; i++) {
+            let prefix = carPrefixes[i % carPrefixes.length];
+            let type = carTypes[Math.floor(i / 10) % carTypes.length];
+            cars.push({
+                id: i,
+                name: `${prefix} ${type} ${100 + i * 5}`,
+                price: i === 0 ? 0 : (i * 1200),
+                reqLevel: Math.floor(i / 3) + 1, // Her 3 arabada bir level sınırı artar
+                maxSpeed: 4 + (i * 0.08),
+                turnSpeed: 0.045 + (i * 0.0002),
+                color: colors[i % colors.length]
+            });
+        }
+
+        let viewingCarIndex = playerData.selectedCar;
+
+        // --- 3. ARAYÜZ VE GARAJ FONKSİYONLARI ---
+        function updateHUD() {
+            document.getElementById('ui-money').innerText = `Para: ${playerData.money.toLocaleString()} TL`;
+            document.getElementById('ui-level').innerText = `Level: ${playerData.level} (XP: ${playerData.xp}/${playerData.level * 100})`;
+        }
+
+        function toggleGarage() {
+            const modal = document.getElementById('garage-modal');
+            modal.style.display = modal.style.display === 'flex' ? 'none' : 'flex';
+            viewingCarIndex = playerData.selectedCar;
+            renderGarage();
+        }
+
+        function changeCar(dir) {
+            viewingCarIndex = (viewingCarIndex + dir + 100) % 100;
+            renderGarage();
+        }
+
+        function renderGarage() {
+            const car = cars[viewingCarIndex];
+            const isUnlocked = playerData.unlockedCars.includes(car.id);
+            const isSelected = playerData.selectedCar === car.id;
+
+            document.getElementById('car-title').innerText = `#${car.id + 1} - ${car.name}`;
+            document.getElementById('car-visual-box').style.background = car.color;
+            document.getElementById('car-specs').innerText = `Maksimum Hız: ${Math.round(car.maxSpeed * 35)} km/s | Yol Tutuş: %${Math.min(100, 60 + car.id)}`;
+            document.getElementById('car-req').innerText = `Gerekli Level: ${car.reqLevel}`;
+
+            const btn = document.getElementById('btn-action');
+            if (isSelected) {
+                btn.innerText = "SEÇİLİ ARAÇ";
+                btn.className = "btn-primary";
+            } else if (isUnlocked) {
+                btn.innerText = "ARACI SEÇ";
+                btn.className = "btn-success";
+            } else {
+                btn.innerText = `SATIN AL (${car.price.toLocaleString()} TL)`;
+                btn.className = (playerData.money >= car.price && playerData.level >= car.reqLevel) ? "btn-success" : "btn-danger";
+            }
+        }
+
+        function buyOrSelectCar() {
+            const car = cars[viewingCarIndex];
+            if (playerData.unlockedCars.includes(car.id)) {
+                playerData.selectedCar = car.id;
+                player.color = car.color;
+                player.maxSpeed = car.maxSpeed;
+                player.turnSpeed = car.turnSpeed;
+                saveGame();
+                renderGarage();
+            } else {
+                if (playerData.level < car.reqLevel) {
+                    alert(`Bu araç için Level ${car.reqLevel} olmalısın!`);
+                    return;
+                }
+                if (playerData.money >= car.price) {
+                    playerData.money -= car.price;
+                    playerData.unlockedCars.push(car.id);
+                    playerData.selectedCar = car.id;
+                    player.color = car.color;
+                    player.maxSpeed = car.maxSpeed;
+                    player.turnSpeed = car.turnSpeed;
+                    saveGame();
+renderGarage();
+} else {
+alert("Yetersiz bakiye! Park görevlerini tamamlayarak para kazan.");
+}
+}
+}
+function showNotification(text) {
+const notif = document.getElementById('notification');
+notif.innerText = text;
+notif.style.display = 'block';
+setTimeout(() => { notif.style.display = 'none'; }, 3000);
+}
+// --- 4. OYUN MOTORU VE FİZİK ---
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+const activeCarData = cars[playerData.selectedCar];
+const player = {
+x: 150, y: 275, width: 44, height: 22,
+angle: 0, speed: 0,
+maxSpeed: activeCarData.maxSpeed,
+turnSpeed: activeCarData.turnSpeed,
+color: activeCarData.color
+};
+// Çok Oyunculu Simülasyon Botları (Diğer Oyuncular)
+const otherPlayers = [
+{ name: "Ahmet_TR", x: 300, y: 120, angle: 0, speed: 2.5, color: "#3498db", turnTimer: 0 },
+{ name: "DriftKing", x: 600, y: 420, angle: Math.PI, speed: 3.2, color: "#9b59b6", turnTimer: 0 },
+{ name: "ProDriver", x: 450, y: 250, angle: 1.5, speed: 2.0, color: "#e67e22", turnTimer: 0 }
 ];
-let z=20,openWindows={},installed=new Set(JSON.parse(localStorage.getItem('umutos_installed')||'null')||['files','store','settings','calculator','notes','games','message']),chatChannel=null; try{chatChannel=new BroadcastChannel('umutos_demo_chat')}catch(e){} function saveInstalled(){localStorage.setItem('umutos_installed',JSON.stringify([...installed]))}
-const desktopIcons=document.getElementById('desktopIcons'),startGrid=document.getElementById('startGrid');
-function iconHTML(a){return `<span class="app-emoji">${a[1]}</span>${a[0]}`}
-function renderIcons(){
- desktopIcons.innerHTML='';startGrid.innerHTML='';
- apps.filter(a=>installed.has(a[2])).forEach(a=>{
-  const b=document.createElement('button');b.className='desk-icon';b.innerHTML=iconHTML(a);b.ondblclick=()=>launch(a[2]);b.onclick=()=>{document.querySelectorAll('.desk-icon').forEach(x=>x.style.background='');b.style.background='#ffffff28'};desktopIcons.appendChild(b);
-  const s=document.createElement('button');s.className='start-item';s.innerHTML=iconHTML(a);s.onclick=()=>launch(a[2]);startGrid.appendChild(s);
- });
- saveInstalled();
+// Park Hedefi
+let parkingSpot = { x: 750, y: 100, width: 70, height: 45, timer: 0 };
+function relocateParkingSpot() {
+parkingSpot.x = 100 + Math.random() * 700;
+parkingSpot.y = 80 + Math.random() * 380;
+parkingSpot.timer = 0;
 }
-renderIcons();
-document.getElementById('startButton').onclick=()=>document.getElementById('startMenu').classList.toggle('show');
-document.addEventListener('click',e=>{if(!e.target.closest('#startMenu')&&!e.target.closest('#startButton'))document.getElementById('startMenu').classList.remove('show')});
-function showToast(t){const el=document.getElementById('toast');el.textContent=t;el.style.display='block';clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>el.style.display='none',2600)}
-function appById(id){return apps.find(a=>a[2]===id)||[id,'🧩',id]}
-function launch(id){
- document.getElementById('startMenu').classList.remove('show');
- if(openWindows[id]){const w=openWindows[id];w.style.display='flex';w.style.zIndex=++z;return}
- const a=appById(id),win=document.createElement('section');win.className='window';win.style.zIndex=++z;win.dataset.app=id;
- win.innerHTML=`<div class="titlebar"><strong>${a[1]} &nbsp; ${a[0]}</strong><div class="win-controls"><button title="Küçült" data-act="min">—</button><button title="Büyüt" data-act="max">□</button><button title="Kapat" data-act="close">×</button></div></div><div class="window-body">${contentFor(id)}</div>`;
- document.getElementById('desktop').appendChild(win);openWindows[id]=win;
- win.addEventListener('mousedown',()=>win.style.zIndex=++z);
- win.querySelector('[data-act="close"]').onclick=()=>{if(id==='camera'&&window.cameraStream){window.cameraStream.getTracks().forEach(t=>t.stop());window.cameraStream=null}win.remove();delete openWindows[id];document.querySelector(`[data-task="${id}"]`)?.remove()};
- win.querySelector('[data-act="min"]').onclick=()=>win.style.display='none';
- win.querySelector('[data-act="max"]').onclick=()=>win.classList.toggle('maximized');
- makeDraggable(win);
- const task=document.createElement('button');task.className='task-app active';task.dataset.task=id;task.textContent=a[1];task.title=a[0];task.onclick=()=>{win.style.display=win.style.display==='none'?'flex':'none';win.style.zIndex=++z};document.getElementById('taskApps').appendChild(task);
- bindApp(id,win);
+const keys = {};
+window.addEventListener('keydown', e => keys[e.code] = true);
+window.addEventListener('keyup', e => keys[e.code] = false);
+function update() {
+// Oyuncu Kontrolleri
+if (keys['ArrowUp'] || keys['KeyW']) player.speed += 0.15;
+if (keys['ArrowDown'] || keys['KeyS']) player.speed -= 0.15;
+if (keys['Space']) player.speed *= 0.85; // El freni
+// Sürtünme ve Hız Sınırı
+player.speed *= 0.96;
+if (player.speed > player.maxSpeed) player.speed = player.maxSpeed;
+if (player.speed < -player.maxSpeed / 2) player.speed = -player.maxSpeed / 2;
+// Direksiyon (Sadece hareket ederken döner)
+if (Math.abs(player.speed) > 0.2) {
+const dir = player.speed > 0 ? 1 : -1;
+if (keys['ArrowLeft'] || keys['KeyA']) player.angle -= player.turnSpeed * dir;
+if (keys['ArrowRight'] || keys['KeyD']) player.angle += player.turnSpeed * dir;
 }
-function contentFor(id){
- const noteText=localStorage.getItem('umutos-notes')||'';
- if(id==='files')return `<h2>Bu Bilgisayar</h2><div class="app-grid">${[['📄','Belgeler'],['🖼️','Resimler'],['🎵','Müzik'],['⬇️','İndirilenler']].map(x=>`<div class="card">${x[0]} ${x[1]}</div>`).join('')}</div><p class="muted">UmutOS web sürümü dosyalarına tarayıcının indirme ve dosya seçme izinleriyle erişebilir.</p><input type="file" id="filePick" multiple>`;
- if(id==='browser')return `<h2>İnternet</h2><p>Bir web adresi yaz:</p><div style="display:flex;gap:7px"><input id="webUrl" value="https://www.google.com"><button class="primary" id="goWeb">Git</button></div><p class="muted">Bazı siteler güvenlik nedeniyle başka sitelerin içinde açılmayı engeller. Böyle bir durumda yeni sekmede açılır.</p><div id="webResult" class="card">Hoş geldin! Bir adres gir.</div>`;
- if(id==='camera')return `<h2>Kamera</h2><p>Kamerayı kullanmak için izin vermen gerekir.</p><button class="primary" id="startCamera">Kamerayı Aç</button><button class="secondary" id="stopCamera">Durdur</button><div class="card"><video id="cameraVideo" autoplay playsinline style="width:100%;max-height:300px;background:#111"></video></div><p id="cameraStatus" class="muted">Kamera henüz açılmadı.</p>`;
- if(id==='photos')return `<h2>Fotoğraflar</h2><input type="file" accept="image/*" id="photoPick" multiple><div id="photoView" class="app-grid"></div>`;
- if(id==='store')return `<h2>Umut Store</h2><p>30 uygulama · Yükleme durumları bu tarayıcıda saklanır.</p><div class="app-grid">${apps.filter(a=>a[2]!=='store').map(a=>`<div class="app-tile"><span class="app-emoji">${a[1]}</span><b>${a[0]}</b><p><button class="secondary" data-install="${a[2]}">${installed.has(a[2])?'Kaldır':'Yükle'}</button></p></div>`).join('')}</div><small class="muted">Bu mağaza UmutOS'un kendi kataloğudur; Google Play Store değildir.</small>`;
- if(id==='settings')return `<h2>Ayarlar</h2><div class="card"><h3>Kişiselleştirme</h3><label>Vurgu rengi</label><input type="color" id="accentColor" value="#0078d7"></div><div class="card"><h3>Sistem</h3><p>İşletim sistemi: UmutOS Web</p><p>Tasarım: Windows 10 esintili</p><p>Uygulama kataloğu: 30</p></div>`;
- if(id==='calculator')return `<div class="calc"><input class="calc-display" id="calcDisplay" value="0" readonly><div class="calc-grid">${['7','8','9','÷','4','5','6','×','1','2','3','−','C','0','=','+'].map(x=>`<button data-calc="${x}">${x}</button>`).join('')}</div></div>`;
- if(id==='notes')return `<h2>Not Defteri</h2><textarea id="notesArea" placeholder="Notlarını buraya yaz...">${escapeHTML(noteText)}</textarea><p><button class="primary" id="saveNotes">Kaydet</button> <span id="noteStatus" class="muted"></span></p>`;
- if(id==='calendar')return `<h2>Takvim</h2><div class="card"><h3>${new Date().toLocaleDateString('tr-TR',{month:'long',year:'numeric'})}</h3><input type="date" id="calDate"><p>Etkinlik notu</p><input id="calNote" placeholder="Örn. Proje teslimi"><button class="primary" id="saveCal">Etkinliği kaydet</button><p id="calStatus"></p></div>`;
- if(id==='clock')return `<h2>Saat</h2><div id="bigClock" style="font-size:46px;text-align:center;padding:30px"></div><p style="text-align:center">Yerel bilgisayar saati</p>`;
- if(id==='youtube')return externalApp('YouTube','https://www.youtube.com','Video izlemek için YouTube’u aç.'); 
- if(id==='facebook')return externalApp('Facebook','https://www.facebook.com','Facebook hesabına giriş için siteyi aç.');
- if(id==='instagram')return externalApp('Instagram','https://www.instagram.com','Instagram’ı aç.');
- if(id==='whatsapp')return externalApp('WhatsApp','https://web.whatsapp.com','WhatsApp Web’i aç.');
- if(id==='tiktok')return externalApp('TikTok','https://www.tiktok.com','TikTok’u aç.');
- if(id==='telegram')return externalApp('Telegram','https://web.telegram.org','Telegram Web’i aç.');
- if(id==='google')return externalApp('Google','https://www.google.com','Google’da arama yap.');
- if(id==='maps')return externalApp('Haritalar','https://maps.google.com','Haritaları aç.');
- if(id==='mail')return externalApp('E-posta','https://mail.google.com','E-posta hizmetini aç.');
- if(id==='weather')return externalApp('Hava Durumu','https://www.google.com/search?q=hava+durumu','Güncel hava durumunu görüntüle.');
- if(id==='music')return `<h2>Müzik</h2><p>Bilgisayarından bir ses dosyası seç.</p><input type="file" id="audioFile" accept="audio/*"><audio id="audioPlayer" controls style="width:100%;margin-top:15px"></audio>`;
- if(id==='video')return `<h2>Video Oynatıcı</h2><input type="file" id="videoFile" accept="video/*"><video id="videoPlayer" controls style="width:100%;max-height:280px;margin-top:12px"></video>`;
- if(id==='paint')return `<h2>Paint</h2><div style="display:flex;gap:8px;margin-bottom:8px"><input type="color" id="paintColor" value="#1769aa" style="width:55px"><button class="secondary" id="clearPaint">Temizle</button><button class="primary" id="savePaint">İndir</button></div><canvas id="paintCanvas" width="900" height="450" style="width:100%;background:white;border:1px solid #ccd"></canvas>`;
- if(id==='word'||id==='excel'||id==='powerpoint')return `<h2>${appById(id)[0]}</h2><p>Basit metin çalışma alanı</p><textarea placeholder="İçeriğini buraya yaz..."></textarea><p class="muted">Bu, Word/Excel/PowerPoint'in gerçek masaüstü sürümü değil; UmutOS içindeki basit bir çalışma alanıdır.</p>`;
- if(id==='games')return `<h2>🎮 Umut Oyun Merkezi</h2><div class="app-grid"><button class="app-tile" id="gameGuess">🔢<br>Sayı Tahmini</button><button class="app-tile" id="gameTic">⭕<br>XOX</button><button class="app-tile" id="gameRps">✊<br>Taş Kağıt Makas</button><button class="app-tile" id="gameMemory">🧠<br>Hafıza</button></div><div id="gameArea" class="card">Bir oyun seç!</div>`;
- if(id==='tasks')return `<h2>Görev Yöneticisi</h2><p>Çalışan UmutOS pencereleri</p><div id="taskList" class="card"></div>`;
- if(id==='message')return `<h2>📞 Umut Mesaj</h2><div class="card"><b>Sahte Umut numaran</b><p class="muted">Gerçek telefon numarası değildir.</p><button class="primary" id="makeNumber">Numaramı oluştur</button><h2 id="myNumber">••••••</h2></div><div class="card"><b>Oda ile mesajlaş</b><p class="muted">Aynı tarayıcıdaki iki sekmede aynı oda kodunu gir. Farklı cihazlar için sunucu gerekir.</p><input id="roomCode" maxlength="8" placeholder="Oda kodu (4-8 karakter)"><input id="chatName" placeholder="Takma ad" style="margin-top:7px"><button class="primary" id="joinChat" style="margin-top:7px">Odaya katıl</button><p id="chatStatus" class="muted">Henüz katılmadın.</p><div id="chatLog" class="card" style="height:150px;overflow:auto"></div><div style="display:flex;gap:6px"><input id="chatText" placeholder="Mesaj yaz" disabled><button class="primary" id="sendChat" disabled>Gönder</button></div></div>`;
- return `<h2>${appById(id)[0]}</h2><div class="card"><p>UmutOS’a hoş geldin!</p><p>Bu uygulama için web sürümünde temel bir alan hazırlandı.</p></div>`;
+player.x += Math.cos(player.angle) * player.speed;
+player.y += Math.sin(player.angle) * player.speed;
+// Harita Sınırları
+player.x = Math.max(25, Math.min(canvas.width - 25, player.x));
+player.y = Math.max(25, Math.min(canvas.height - 25, player.y));
+// Diğer Oyuncuların Hareketi
+otherPlayers.forEach(bot => {
+bot.turnTimer++;
+if (bot.turnTimer > 60) {
+bot.angle += (Math.random() - 0.5) * 1.2;
+bot.turnTimer = 0;
 }
-function externalApp(name,url,desc){return `<h2>${name}</h2><div class="card"><p>${desc}</p><button class="primary" onclick="window.open('${url}','_blank','noopener')">Yeni sekmede aç ↗</button><p class="muted">Harici hizmetler kendi hesaplarını ve internet bağlantısını gerektirir.</p></div>`}
-function escapeHTML(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function bindApp(id,win){
- const q=s=>win.querySelector(s);
- if(id==='store')win.querySelectorAll('[data-install]').forEach(b=>b.onclick=()=>{const key=b.dataset.install;if(installed.has(key)){if(!confirm(appById(key)[0]+' kaldırılsın mı?'))return;installed.delete(key);if(openWindows[key]){openWindows[key].remove();delete openWindows[key];document.querySelector('[data-task="'+key+'"]')?.remove()}showToast('Uygulama kaldırıldı.')}else{installed.add(key);showToast('Uygulama yüklendi.')}renderIcons();b.textContent=installed.has(key)?'Kaldır':'Yükle';});
- if(id==='settings')q('#accentColor').oninput=e=>document.documentElement.style.setProperty('--accent',e.target.value);
- if(id==='notes')q('#saveNotes').onclick=()=>{localStorage.setItem('umutos-notes',q('#notesArea').value);q('#noteStatus').textContent='Kaydedildi ✓'};
- if(id==='camera'){q('#startCamera').onclick=async()=>{try{if(!navigator.mediaDevices?.getUserMedia)throw Error('Kamera bu ortamda desteklenmiyor. HTTPS bağlantısı gerekir.');window.cameraStream=await navigator.mediaDevices.getUserMedia({video:true});q('#cameraVideo').srcObject=window.cameraStream;q('#cameraStatus').textContent='Kamera açık.'}catch(e){q('#cameraStatus').textContent='Kamera açılamadı: '+e.message}};q('#stopCamera').onclick=()=>{if(window.cameraStream)window.cameraStream.getTracks().forEach(t=>t.stop());window.cameraStream=null;q('#cameraVideo').srcObject=null;q('#cameraStatus').textContent='Kamera durduruldu.'}}
- if(id==='browser')q('#goWeb').onclick=()=>{let u=q('#webUrl').value.trim();if(!/^https?:\/\//i.test(u))u='https://'+u;window.open(u,'_blank','noopener');q('#webResult').textContent='Adres yeni sekmede açıldı: '+u};
- if(id==='photos')q('#photoPick').onchange=e=>{q('#photoView').innerHTML='';[...e.target.files].forEach(f=>{let url=URL.createObjectURL(f),im=document.createElement('img');im.src=url;im.style='width:100%;border-radius:6px';q('#photoView').appendChild(im)})};
- if(id==='calculator'){let expr='';q('#calcDisplay').value='0';win.querySelectorAll('[data-calc]').forEach(b=>b.onclick=()=>{let v=b.dataset.calc;if(v==='C'){expr='';q('#calcDisplay').value='0';return}if(v==='='){try{let safe=expr.replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-');if(!/^[0-9+*/(). -]+$/.test(safe))throw Error();q('#calcDisplay').value=String(Function('"use strict";return ('+safe+')')());expr=q('#calcDisplay').value}catch{q('#calcDisplay').value='Hata';expr=''}return}expr+=v;q('#calcDisplay').value=expr})}
- if(id==='clock'){const tick=()=>{if(q('#bigClock'))q('#bigClock').textContent=new Date().toLocaleTimeString('tr-TR')};tick();win._tick=setInterval(tick,1000)}
- if(id==='calendar')q('#saveCal').onclick=()=>{q('#calStatus').textContent=q('#calDate').value+' — '+q('#calNote').value+' (bu oturumluk örnek)'};
- if(id==='music')q('#audioFile').onchange=e=>{if(e.target.files[0])q('#audioPlayer').src=URL.createObjectURL(e.target.files[0])};
- if(id==='video')q('#videoFile').onchange=e=>{if(e.target.files[0])q('#videoPlayer').src=URL.createObjectURL(e.target.files[0])};
- if(id==='paint'){const c=q('#paintCanvas'),ctx=c.getContext('2d');let drawing=false;c.onpointerdown=e=>{drawing=true;c.setPointerCapture(e.pointerId);ctx.beginPath();ctx.moveTo(e.offsetX*c.width/c.clientWidth,e.offsetY*c.height/c.clientHeight)};c.onpointermove=e=>{if(!drawing)return;ctx.strokeStyle=q('#paintColor').value;ctx.lineWidth=5;ctx.lineCap='round';ctx.lineTo(e.offsetX*c.width/c.clientWidth,e.offsetY*c.height/c.clientHeight);ctx.stroke()};c.onpointerup=()=>drawing=false;q('#clearPaint').onclick=()=>ctx.clearRect(0,0,c.width,c.height);q('#savePaint').onclick=()=>{let a=document.createElement('a');a.download='umutos-resim.png';a.href=c.toDataURL();a.click()}};
- if(id==='games'){let secret=Math.floor(Math.random()*10)+1;q('#guessBtn').onclick=()=>{let n=Number(q('#guess').value);q('#guessResult').textContent=n===secret?'Bildin! 🎉':n<secret?'Daha büyük bir sayı dene.':'Daha küçük bir sayı dene.';if(n===secret)secret=Math.floor(Math.random()*10)+1}};
- if(id==='tasks'){q('#taskList').innerHTML=Object.keys(openWindows).map(k=>'• '+appById(k)[0]).join('<br>')||'Açık pencere yok.'}
- if(id==='recorder'){let recorder,chunks=[];q('#recStart').onclick=async()=>{try{let stream=await navigator.mediaDevices.getUserMedia({audio:true});recorder=new MediaRecorder(stream);chunks=[];recorder.ondataavailable=e=>chunks.push(e.data);recorder.onstop=()=>{q('#recAudio').src=URL.createObjectURL(new Blob(chunks,{type:'audio/webm'}));stream.getTracks().forEach(t=>t.stop())};recorder.start();q('#recStatus').textContent='Kayıt yapılıyor...'}catch(e){q('#recStatus').textContent='Mikrofon açılamadı: '+e.message}};q('#recStop').onclick=()=>{if(recorder?.state==='recording'){recorder.stop();q('#recStatus').textContent='Kayıt tamamlandı.'}}}
- if(id==='games'){const area=q('#gameArea');q('#gameGuess').onclick=()=>{let n=1+Math.floor(Math.random()*20);area.innerHTML='<h3>Sayı Tahmini</h3><p>1-20 arasında sayıyı bul!</p><input id="gn" type="number"><button class="primary" id="gt">Dene</button><p id="gm"></p>';area.querySelector('#gt').onclick=()=>{let v=Number(area.querySelector('#gn').value);area.querySelector('#gm').textContent=v===n?'Bildin! 🎉':v<n?'Daha büyük!':'Daha küçük!'}};q('#gameRps').onclick=()=>{area.innerHTML='<h3>Taş Kağıt Makas</h3>'+['Taş','Kağıt','Makas'].map(x=>'<button class="secondary" data-r="'+x+'">'+x+'</button>').join(' ')+'<p id="rr"></p>';area.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{let you=b.dataset.r,bot=['Taş','Kağıt','Makas'][Math.floor(Math.random()*3)],win=you===bot?'Berabere':((you==='Taş'&&bot==='Makas')||(you==='Kağıt'&&bot==='Taş')||(you==='Makas'&&bot==='Kağıt'))?'Kazandın!':'Bilgisayar kazandı';area.querySelector('#rr').textContent=you+' / '+bot+' — '+win})};q('#gameTic').onclick=()=>{let a=Array(9).fill(''),turn='X',done=false;area.innerHTML='<h3>XOX — aynı cihazda iki kişi</h3><div class="app-grid" style="grid-template-columns:repeat(3,1fr)">'+a.map((_,i)=>'<button data-c="'+i+'" style="height:65px;font-size:26px"> </button>').join('')+'</div><p id="tm">Sıra X</p><button class="secondary" id="tr">Yeniden başlat</button>';let cells=area.querySelectorAll('[data-c]');cells.forEach(b=>b.onclick=()=>{let i=+b.dataset.c;if(done||a[i])return;a[i]=turn;b.textContent=turn;let wins=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];if(wins.some(line=>line.every(j=>a[j]===turn))){done=true;area.querySelector('#tm').textContent=turn+' kazandı!'}else if(a.every(Boolean)){done=true;area.querySelector('#tm').textContent='Berabere!'}else{turn=turn==='X'?'O':'X';area.querySelector('#tm').textContent='Sıra '+turn}});area.querySelector('#tr').onclick=()=>{a.fill('');turn='X';done=false;cells.forEach(b=>b.textContent='');area.querySelector('#tm').textContent='Sıra X'}};q('#gameMemory').onclick=()=>{let vals=['🍎','🚀','🐱','⚽','🌈','🎸','🍎','🚀','🐱','⚽','🌈','🎸'].sort(()=>Math.random()-.5),first=null,lock=false;area.innerHTML='<h3>Hafıza Oyunu</h3><div class="app-grid" style="grid-template-columns:repeat(4,1fr)">'+vals.map((v,i)=>'<button data-m="'+i+'" style="height:55px">❔</button>').join('')+'</div><p id="mm"></p>';let cells=area.querySelectorAll('[data-m]');cells.forEach(b=>b.onclick=()=>{if(lock||b.dataset.done||b===first)return;b.textContent=vals[+b.dataset.m];if(!first){first=b;return}if(vals[+first.dataset.m]===vals[+b.dataset.m]){first.dataset.done='1';b.dataset.done='1';first=null;if([...cells].every(x=>x.dataset.done))area.querySelector('#mm').textContent='Kazandın! 🎉'}else{lock=true;let prev=first;setTimeout(()=>{prev.textContent='❔';b.textContent='❔';first=null;lock=false},700)}})}}
- if(id==='message'){let room='',name='Misafir';q('#myNumber').textContent=localStorage.getItem('umutos_fake_number')||'••••••';q('#makeNumber').onclick=()=>{let n='UM-'+Math.floor(100000+Math.random()*900000);localStorage.setItem('umutos_fake_number',n);q('#myNumber').textContent=n};const add=(t)=>{let d=document.createElement('p');d.textContent=t;q('#chatLog').append(d);q('#chatLog').scrollTop=q('#chatLog').scrollHeight};if(chatChannel){win._chatHandler=e=>{if(e.data?.room===room&&e.data.name!==name)add(e.data.name+': '+e.data.text)};chatChannel.addEventListener('message',win._chatHandler)}q('#joinChat').onclick=()=>{room=q('#roomCode').value.trim();name=q('#chatName').value.trim()||'Misafir';if(!/^[a-zA-Z0-9-]{4,8}$/.test(room)){q('#chatStatus').textContent='4-8 karakterli oda kodu gir.';return}q('#chatStatus').textContent='Oda '+room+' açıldı. Aynı tarayıcıdaki diğer sekmeyle eşleşir.';q('#chatText').disabled=false;q('#sendChat').disabled=false;add('Odaya katıldın.')};const send=()=>{let t=q('#chatText').value.trim();if(!room||!t)return;add('Sen: '+t);chatChannel?.postMessage({room,name,text:t});q('#chatText').value=''};q('#sendChat').onclick=send;q('#chatText').addEventListener('keydown',e=>{if(e.key==='Enter')send()})}
+bot.x += Math.cos(bot.angle) * bot.speed;
+bot.y += Math.sin(bot.angle) * bot.speed;
+if (bot.x < 40 || bot.x > canvas.width - 40 || bot.y < 40 || bot.y > canvas.height - 40) {
+bot.angle += Math.PI;
 }
-function makeDraggable(win){const bar=win.querySelector('.titlebar');let sx=0,sy=0,ox=0,oy=0,drag=false;bar.addEventListener('pointerdown',e=>{if(e.target.closest('button')||win.classList.contains('maximized'))return;drag=true;sx=e.clientX;sy=e.clientY;const r=win.getBoundingClientRect();ox=r.left;oy=r.top;bar.setPointerCapture(e.pointerId)});bar.addEventListener('pointermove',e=>{if(!drag)return;win.style.left=Math.max(0,ox+e.clientX-sx)+'px';win.style.top=Math.max(0,oy+e.clientY-sy)+'px'});bar.addEventListener('pointerup',()=>drag=false)}
-function updateClock(){document.getElementById('clock').innerHTML=new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})+'<br>'+new Date().toLocaleDateString('tr-TR')}
-updateClock();setInterval(updateClock,15000);
-</script>
-</body>
-</html>
+});
+// Park Kontrolü
+const dist = Math.hypot(player.x - (parkingSpot.x + parkingSpot.width/2), player.y - (parkingSpot.y + parkingSpot.height/2));
+if (dist < 35 && Math.abs(player.speed) < 0.3) {
+parkingSpot.timer += 1/60;
+if (parkingSpot.timer >= 2.0) {
+const rewardMoney = 400 + (playerData.level * 100);
+const rewardXP = 50;
+playerData.money += rewardMoney;
+playerData.xp += rewardXP;
+if (playerData.xp >= playerData.level * 100) {
+playerData.xp -= playerData.level * 100;
+playerData.level++;
+showNotification(TEBRİKLER! LEVEL ${playerData.level} OLDUN! (+${rewardMoney} TL));
+} else {
+showNotification(Park Başarılı! +${rewardMoney} TL & +${rewardXP} XP);
+}
+saveGame();
+relocateParkingSpot();
+}
+} else {
+parkingSpot.timer = 0;
+}
+}
+function drawCar(x, y, width, height, angle, color, label) {
+ctx.save();
+ctx.translate(x, y);
+ctx.rotate(angle);
+// Gölge
+ctx.fillStyle = "rgba(0,0,0,0.4)";
+ctx.fillRect(-width/2 + 3, -height/2 + 3, width, height);
+// Gövde
+ctx.fillStyle = color;
+ctx.fillRect(-width/2, -height/2, width, height);
+ctx.strokeStyle = "#fff";
+ctx.lineWidth = 1.5;
+ctx.strokeRect(-width/2, -height/2, width, height);
+// Ön Cam ve Farlar
+ctx.fillStyle = "#111";
+ctx.fillRect(width/6, -height/2 + 3, width/4, height - 6);
+ctx.fillStyle = "#f1c40f";
+ctx.fillRect(width/2 - 2, -height/2 + 2, 3, 4);
+ctx.fillRect(width/2 - 2, height/2 - 6, 3, 4);
+ctx.restore();
+// İsim Etiketi
+if (label) {
+ctx.fillStyle = "white";
+ctx.font = "11px Arial";
+ctx.textAlign = "center";
+ctx.fillText(label, x, y - 20);
+}
+}
+function draw() {
+ctx.clearRect(0, 0, canvas.width, canvas.height);
+// Yol Çizgileri
+ctx.strokeStyle = "rgba(255,255,255,0.1)";
+ctx.lineWidth = 2;
+ctx.setLineDash([20, 20]);
+ctx.strokeRect(50, 50, canvas.width - 100, canvas.height - 100);
+ctx.beginPath();
+ctx.moveTo(0, canvas.height/2);
+ctx.lineTo(canvas.width, canvas.height/2);
+ctx.stroke();
+ctx.setLineDash([]);
+// Park Alanı Çizimi
+ctx.strokeStyle = parkingSpot.timer > 0 ? "#2ecc71" : "#f1c40f";
+ctx.lineWidth = 3;
+ctx.strokeRect(parkingSpot.x, parkingSpot.y, parkingSpot.width, parkingSpot.height);
+ctx.fillStyle = parkingSpot.timer > 0 ? "rgba(46, 204, 113, 0.3)" : "rgba(241, 196, 15, 0.15)";
+ctx.fillRect(parkingSpot.x, parkingSpot.y, parkingSpot.width, parkingSpot.height);
+ctx.fillStyle = "#fff";
+ctx.font = "bold 12px Arial";
+ctx.textAlign = "center";
+ctx.fillText(parkingSpot.timer > 0 ? BEKLE: ${(2 - parkingSpot.timer).toFixed(1)}s : "PARK ALANI", parkingSpot.x + parkingSpot.width/2, parkingSpot.y + parkingSpot.height/2 + 4);
+// Diğer Oyuncuları Çiz
+otherPlayers.forEach(bot => {
+drawCar(bot.x, bot.y, 44, 22, bot.angle, bot.color, bot.name);
+});
+// Oyuncuyu Çiz
+drawCar(player.x, player.y, player.width, player.height, player.angle, player.color, "SEN");
+}
+function gameLoop() {
+update();
+draw();
+requestAnimationFrame(gameLoop);
+}
+updateHUD();
+gameLoop();
